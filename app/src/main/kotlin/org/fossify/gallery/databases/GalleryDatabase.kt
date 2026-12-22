@@ -23,11 +23,12 @@ abstract class GalleryDatabase : RoomDatabase() {
     abstract fun FavoritesDao(): FavoritesDao
 
     companion object {
+        @Volatile
         private var db: GalleryDatabase? = null
 
         fun getInstance(context: Context): GalleryDatabase {
             if (db == null) {
-                synchronized(GalleryDatabase::class) {
+                synchronized(this) {
                     if (db == null) {
                         db = Room.databaseBuilder(context.applicationContext, GalleryDatabase::class.java, "gallery.db")
                             .fallbackToDestructiveMigration()
