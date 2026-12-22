@@ -32,8 +32,8 @@ import org.fossify.gallery.helpers.INCLUDED_FOLDERS
  * is true and nothing is shared.
  */
 class ShareWithEscale : EscaleProvider() {
-    private class Item(val id: Long, val path: String, val name: String, val video: Boolean, val added: Long)
-    private class Folder(val path: String, val name: String, val cover: Long) {
+    private class Item(val id: String, val path: String, val name: String, val video: Boolean, val added: Long)
+    private class Folder(val path: String, val name: String, val cover: String) {
         var count = 0
     }
 
@@ -48,7 +48,7 @@ class ShareWithEscale : EscaleProvider() {
                     folders(context, words)
                 }
             }
-            "thumbnail" -> share(context) { thumbnail(context, arg?.toLongOrNull() ?: return@share, extras?.getInt("size") ?: 0) }
+            "thumbnail" -> share(context) { thumbnail(context, arg?.substringBefore('-')?.toLongOrNull() ?: return@share, extras?.getInt("size") ?: 0) }
             else -> null
         }
     }
@@ -65,11 +65,11 @@ class ShareWithEscale : EscaleProvider() {
         val found = mutableListOf<Item>()
         val shared = Shared(context)
         media(context, FileColumns.DISPLAY_NAME, words) { c ->
-            val item = Item(c.getLong(0), c.getString(1), c.getString(2).orEmpty(), c.isVideo(), c.getLong(5) * 1000)
+            val item = Item(c.id(), c.getString(1), c.getString(2).orEmpty(), c.isVideo(), c.getLong(5) * 1000)
             if (item.path.getParentPath() in shared) found += item
             found.size < limit
         }
-        putStringArray("ids", found.map { it.id.toString() }.toTypedArray())
+        putStringArray("ids", found.map { it.id }.toTypedArray())
         putStringArray("paths", found.map { it.path }.toTypedArray())
         putStringArray("names", found.map { it.name }.toTypedArray())
         putBooleanArray("videos", found.map { it.video }.toBooleanArray())
@@ -81,13 +81,13 @@ class ShareWithEscale : EscaleProvider() {
         val shared = Shared(context)
         media(context, FileColumns.BUCKET_DISPLAY_NAME, words) { c ->
             val path = c.getString(1).getParentPath()
-            if (path in shared) found.getOrPut(path) { Folder(path, c.getString(4).orEmpty(), c.getLong(0)) }.count++
+            if (path in shared) found.getOrPut(path) { Folder(path, c.getString(4).orEmpty(), c.id()) }.count++
             true
         }
         val top = found.values.sortedByDescending { it.name.startsWith(words.first(), true) }.take(FOLDERS)
         putStringArray("folderPaths", top.map { it.path }.toTypedArray())
         putStringArray("folderNames", top.map { it.name }.toTypedArray())
-        putStringArray("folderCovers", top.map { it.cover.toString() }.toTypedArray())
+        putStringArray("folderCovers", top.map { it.cover }.toTypedArray())
         putIntArray("folderCounts", top.map { it.count }.toIntArray())
     }
 
@@ -118,12 +118,16 @@ class ShareWithEscale : EscaleProvider() {
         }
         val columns = arrayOf(
             FileColumns._ID, FileColumns.DATA, FileColumns.DISPLAY_NAME, FileColumns.MEDIA_TYPE, FileColumns.BUCKET_DISPLAY_NAME, FileColumns.DATE_ADDED,
+            FileColumns.DATE_MODIFIED,
         )
         context.contentResolver.query(
             MediaStore.Files.getContentUri("external"), columns, where.joinToString(" AND "), args.toTypedArray(),
             "${FileColumns.DATE_ADDED} DESC, ${FileColumns._ID} DESC",
         )?.use { while (it.moveToNext()) if (it.getString(1) != null && !each(it)) break }
     }
+
+    /** Android's number for the file and when it changed, so that a picture kept for the id is never an old one. */
+    private fun Cursor.id() = "${getLong(0)}-${getLong(6)}"
 
     private fun Cursor.isVideo() = getInt(3) == FileColumns.MEDIA_TYPE_VIDEO
 
