@@ -73,7 +73,7 @@
         android:fontFamily="sans-serif-medium"
         android:paddingEnd="@dimen/small_margin"
         android:paddingBottom="@dimen/medium_margin"
-        android:shadowColor="@color/default_background_color"
+        android:shadowColor="@android:color/black"
         android:shadowRadius="4"
         android:text="@string/gif"
         android:textColor="@android:color/white"

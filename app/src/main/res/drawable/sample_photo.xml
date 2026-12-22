@@ -1,0 +1,8 @@
+<!-- The example picture in the folder style dialog. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp" android:height="180dp" android:viewportWidth="180" android:viewportHeight="180">
+    <path android:fillColor="@color/escale_primary_container" android:pathData="M0,0h180v180h-180z" />
+    <path android:fillColor="@color/escale_tertiary" android:pathData="M112,50a18,18 0,1 1,36 0a18,18 0,1 1,-36 0" />
+    <path android:fillColor="@color/escale_secondary" android:pathData="M72,180l52,-72a8,8 0,0 1,13 0l43,60v12z" />
+    <path android:fillColor="@color/escale_primary" android:pathData="M0,142l48,-66a8,8 0,0 1,13 0l76,104h-137z" />
+</vector>

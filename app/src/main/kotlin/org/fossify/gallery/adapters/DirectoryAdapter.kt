@@ -27,6 +27,7 @@ import org.fossify.commons.dialogs.PropertiesDialog
 import org.fossify.commons.dialogs.RenameItemDialog
 import org.fossify.commons.dialogs.RenameItemsDialog
 import org.fossify.commons.dialogs.SecurityDialog
+import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
@@ -34,7 +35,6 @@ import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.containsNoMedia
 import org.fossify.commons.extensions.convertToBitmap
 import org.fossify.commons.extensions.doesThisOrParentHaveNoMedia
-import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getFilenameFromPath
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getTimeFormat
@@ -875,7 +875,7 @@ class DirectoryAdapter(
             if (lockedFolderPaths.contains(directory.path)) {
                 dirLock.beVisible()
                 dirLock.background = ColorDrawable(root.context.getProperBackgroundColor())
-                dirLock.applyColorFilter(root.context.getProperBackgroundColor().getContrastColor())
+                dirLock.applyColorFilter(root.context.getProperTextColor())
             } else {
                 dirLock.beGone()
                 val roundedCorners = when {
@@ -903,7 +903,7 @@ class DirectoryAdapter(
                     signature = directory.getKey(),
                     onError = {
                         dirThumbnail.scaleType = ImageView.ScaleType.CENTER
-                        dirThumbnail.setImageDrawable(AppCompatResources.getDrawable(activity, R.drawable.ic_vector_warning_colored))
+                        dirThumbnail.setImageDrawable(AppCompatResources.getDrawable(activity, R.drawable.ic_broken_image_vector))
                     }
                 )
             }

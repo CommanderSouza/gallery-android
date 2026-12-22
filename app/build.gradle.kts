@@ -1,8 +1,5 @@
-import com.android.build.api.variant.FilterConfiguration
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import org.jetbrains.kotlin.konan.properties.Properties
-import java.io.FileInputStream
 
 plugins {
     alias(libs.plugins.android)
@@ -10,22 +7,13 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
-val keystorePropertiesFile: File = rootProject.file("keystore.properties")
-val keystoreProperties = Properties()
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-}
-
-fun hasSigningVars(): Boolean {
-    return providers.environmentVariable("SIGNING_KEY_ALIAS").orNull != null
-            && providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_FILE").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull != null
-}
+// The release key lives outside the repo and the cloud: ~/.secrets/gallery-android.jks, its
+// password in gallery-android.pass. Without them, release builds come out unsigned.
+val secrets = File(System.getProperty("user.home"), ".secrets")
+val releaseKey = File(secrets, "gallery-android.jks")
+val releasePassword = File(secrets, "gallery-android.pass")
 
 val baseVersionCode = project.property("VERSION_CODE").toString().toInt()
-val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86" to 3, "x86_64" to 4)
-val abiSplits = providers.gradleProperty("ABI_SPLITS").map(String::toBoolean).getOrElse(false)
 
 base {
     archivesName = "gallery-$baseVersionCode"
@@ -43,22 +31,13 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
-            register("release") {
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
+        if (releaseKey.exists() && releasePassword.exists()) {
+            create("release") {
+                storeFile = releaseKey
+                storePassword = releasePassword.readText().trim()
+                keyAlias = "gallery"
+                keyPassword = storePassword
             }
-        } else if (hasSigningVars()) {
-            register("release") {
-                keyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS").get()
-                keyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD").get()
-                storeFile = file(providers.environmentVariable("SIGNING_STORE_FILE").get())
-                storePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD").get()
-            }
-        } else {
-            logger.warn("Warning: No signing config found. Build will be unsigned.")
         }
     }
 
@@ -69,6 +48,7 @@ android {
 
     buildTypes {
         debug {
+            // Installs beside the release, never over it.
             applicationIdSuffix = ".debug"
         }
         release {
@@ -78,24 +58,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (keystorePropertiesFile.exists() || hasSigningVars()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
-        }
-    }
-
-    flavorDimensions.add("licensing")
-    productFlavors {
-        register("foss")
-        register("gplay")
-    }
-
-    splits {
-        abi {
-            isEnable = abiSplits
-            reset()
-            include(*abiCodes.keys.toTypedArray())
-            isUniversalApk = true
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -125,7 +88,8 @@ android {
         )
     }
 
-    namespace = project.property("APP_ID").toString()
+    // Upstream's, so that its changes keep merging; the app itself is local.gallery.android.
+    namespace = "org.fossify.gallery"
 
     lint {
         checkReleaseBuilds = false
@@ -144,24 +108,6 @@ android {
     bundle {
         language {
             enableSplit = false
-        }
-    }
-}
-
-if (abiSplits) {
-    androidComponents {
-        onVariants(selector().withBuildType("release").withFlavor("licensing" to "foss")) { variant ->
-            variant.outputs.forEach { output ->
-                val abi = output.filters.find {
-                    it.filterType == FilterConfiguration.FilterType.ABI
-                }?.identifier
-                val versionCode = baseVersionCode + (abiCodes[abi] ?: 0)
-                val abiSuffix = abi?.let { "-$it" }.orEmpty()
-                val unsignedSuffix =
-                    if (output.outputFileName.get().endsWith("-unsigned.apk")) "-unsigned" else ""
-                output.versionCode.set(versionCode)
-                output.outputFileName.set("gallery-$versionCode-foss${abiSuffix}-release${unsignedSuffix}.apk")
-            }
         }
     }
 }

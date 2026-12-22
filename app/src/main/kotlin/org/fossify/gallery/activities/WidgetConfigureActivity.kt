@@ -9,7 +9,6 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.widget.RemoteViews
 import com.bumptech.glide.signature.ObjectKey
-import org.fossify.commons.dialogs.ColorPickerDialog
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.gallery.R
@@ -25,15 +24,13 @@ class WidgetConfigureActivity : SimpleActivity() {
     private var mBgAlpha = 0f
     private var mWidgetId = 0
     private var mBgColor = 0
-    private var mBgColorWithoutTransparency = 0
-    private var mTextColor = 0
     private var mFolderPath = ""
     private var mDirectories = ArrayList<Directory>()
 
     private val binding by viewBinding(ActivityWidgetConfigBinding::inflate)
 
     public override fun onCreate(savedInstanceState: Bundle?) {
-        useDynamicTheme = false
+        useDynamicTheme = false // Keep the see-through theme, with the wallpaper behind.
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
         setContentView(binding.root)
@@ -47,14 +44,12 @@ class WidgetConfigureActivity : SimpleActivity() {
         }
 
         binding.configSave.setOnClickListener { saveConfig() }
-        binding.configBgColor.setOnClickListener { pickBackgroundColor() }
-        binding.configTextColor.setOnClickListener { pickTextColor() }
         binding.folderPickerValue.setOnClickListener { changeSelectedFolder() }
         binding.configImageHolder.setOnClickListener { changeSelectedFolder() }
 
         updateTextColors(binding.folderPickerHolder)
         val primaryColor = getProperPrimaryColor()
-        binding.configBgSeekbar.setColors(mTextColor, primaryColor, primaryColor)
+        binding.configBgSeekbar.setColors(getProperTextColor(), primaryColor, primaryColor)
         binding.folderPickerHolder.background = ColorDrawable(getProperBackgroundColor())
 
         binding.folderPickerShowFolderName.isChecked = config.showWidgetFolderName
@@ -74,10 +69,7 @@ class WidgetConfigureActivity : SimpleActivity() {
     }
 
     private fun initVariables() {
-        mBgColor = config.widgetBgColor
-        mBgAlpha = Color.alpha(mBgColor) / 255f
-
-        mBgColorWithoutTransparency = Color.rgb(Color.red(mBgColor), Color.green(mBgColor), Color.blue(mBgColor))
+        mBgAlpha = Color.alpha(config.widgetBgColor) / 255f
         binding.configBgSeekbar.apply {
             progress = (mBgAlpha * 100).toInt()
 
@@ -87,13 +79,9 @@ class WidgetConfigureActivity : SimpleActivity() {
             }
         }
         updateBackgroundColor()
-
-        mTextColor = config.widgetTextColor
-        if (mTextColor == resources.getColor(org.fossify.commons.R.color.default_widget_text_color) && isDynamicTheme()) {
-            mTextColor = resources.getColor(org.fossify.commons.R.color.you_primary_color, theme)
-        }
-
-        updateTextColor()
+        binding.configFolderName.setTextColor(getProperTextColor())
+        binding.configSave.backgroundTintList = ColorStateList.valueOf(getProperPrimaryColor())
+        binding.configSave.setTextColor(getColor(org.fossify.commons.R.color.escale_on_primary))
     }
 
     private fun saveConfig() {
@@ -106,7 +94,7 @@ class WidgetConfigureActivity : SimpleActivity() {
             widgetsDB.insertOrUpdate(widget)
         }
 
-        storeWidgetColors()
+        config.widgetBgColor = mBgColor
         requestWidgetUpdate()
 
         Intent().apply {
@@ -116,13 +104,6 @@ class WidgetConfigureActivity : SimpleActivity() {
         finish()
     }
 
-    private fun storeWidgetColors() {
-        config.apply {
-            widgetBgColor = mBgColor
-            widgetTextColor = mTextColor
-        }
-    }
-
     private fun requestWidgetUpdate() {
         Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE, null, this, MyWidgetProvider::class.java).apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(mWidgetId))
@@ -130,35 +111,9 @@ class WidgetConfigureActivity : SimpleActivity() {
         }
     }
 
-    private fun updateTextColor() {
-        binding.configFolderName.setTextColor(mTextColor)
-        binding.configTextColor.setFillWithStroke(mTextColor, mTextColor)
-        binding.configSave.setTextColor(getProperPrimaryColor().getContrastColor())
-    }
-
     private fun updateBackgroundColor() {
-        mBgColor = mBgColorWithoutTransparency.adjustAlpha(mBgAlpha)
+        mBgColor = MyWidgetProvider.background(this, mBgAlpha)
         binding.configImageHolder.background.applyColorFilter(mBgColor)
-        binding.configBgColor.setFillWithStroke(mBgColor, mBgColor)
-        binding.configSave.backgroundTintList = ColorStateList.valueOf(getProperPrimaryColor())
-    }
-
-    private fun pickBackgroundColor() {
-        ColorPickerDialog(this, mBgColorWithoutTransparency) { wasPositivePressed, color ->
-            if (wasPositivePressed) {
-                mBgColorWithoutTransparency = color
-                updateBackgroundColor()
-            }
-        }
-    }
-
-    private fun pickTextColor() {
-        ColorPickerDialog(this, mTextColor) { wasPositivePressed, color ->
-            if (wasPositivePressed) {
-                mTextColor = color
-                updateTextColor()
-            }
-        }
     }
 
     private fun changeSelectedFolder() {

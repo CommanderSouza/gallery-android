@@ -3,15 +3,19 @@ package org.fossify.gallery.helpers
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.RemoteViews
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
+import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.getFileSignature
+import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.setText
 import org.fossify.commons.extensions.setVisibleIf
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -24,6 +28,19 @@ import org.fossify.gallery.extensions.widgetsDB
 import org.fossify.gallery.models.Widget
 
 class MyWidgetProvider : AppWidgetProvider() {
+    companion object {
+        /** The palette's surface; only how much of the wallpaper shows through is a setting. */
+        fun background(context: Context, alpha: Float) =
+            context.getColor(org.fossify.commons.R.color.escale_surface_container).adjustAlpha(alpha)
+
+        /** Draws every widget again, for new colours. */
+        fun updateAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, MyWidgetProvider::class.java))
+            if (ids.isNotEmpty()) MyWidgetProvider().onUpdate(context, manager, ids)
+        }
+    }
+
     private fun setupAppOpenIntent(context: Context, views: RemoteViews, id: Int, widget: Widget) {
         val intent = Intent(context, MediaActivity::class.java).apply {
             putExtra(DIRECTORY, widget.folderPath)
@@ -39,9 +56,9 @@ class MyWidgetProvider : AppWidgetProvider() {
             val config = context.config
             context.widgetsDB.getWidgets().filter { appWidgetIds.contains(it.widgetId) }.forEach {
                 val views = RemoteViews(context.packageName, R.layout.widget).apply {
-                    applyColorFilter(R.id.widget_background, config.widgetBgColor)
+                    applyColorFilter(R.id.widget_background, background(context, Color.alpha(config.widgetBgColor) / 255f))
                     setVisibleIf(R.id.widget_folder_name, config.showWidgetFolderName)
-                    setTextColor(R.id.widget_folder_name, config.widgetTextColor)
+                    setTextColor(R.id.widget_folder_name, context.getProperTextColor())
                     setText(R.id.widget_folder_name, context.getFolderNameFromPath(it.folderPath))
                 }
 

@@ -52,7 +52,6 @@ class SettingsActivity : SimpleActivity() {
     }
 
     private fun setupSettingItems() {
-        setupCustomizeColors()
         setupUseEnglish()
         setupLanguage()
         setupChangeDateTimeFormat()
@@ -112,7 +111,6 @@ class SettingsActivity : SimpleActivity() {
         setupImportSettings()
 
         arrayOf(
-            binding.settingsColorCustomizationSectionLabel,
             binding.settingsGeneralSettingsLabel,
             binding.settingsVideosLabel,
             binding.settingsThumbnailsLabel,
@@ -141,12 +139,6 @@ class SettingsActivity : SimpleActivity() {
         } else if (requestCode == SELECT_IMPORT_FAVORITES_FILE_INTENT && resultCode == Activity.RESULT_OK && resultData != null && resultData.data != null) {
             val inputStream = contentResolver.openInputStream(resultData.data!!)
             importFavorites(inputStream)
-        }
-    }
-
-    private fun setupCustomizeColors() {
-        binding.settingsColorCustomizationHolder.setOnClickListener {
-            startCustomizationActivity()
         }
     }
 
@@ -845,7 +837,7 @@ class SettingsActivity : SimpleActivity() {
     }
 
     private fun getExportFavoritesFilename(): String {
-        val appName = baseConfig.appId.removeSuffix(".debug").removePrefix("org.fossify.")
+        val appName = baseConfig.appId.removeSuffix(".debug").substringAfter("local.").substringBefore(".android")
         return "$appName-favorites_${getCurrentFormattedDateTime()}"
     }
 
@@ -901,15 +893,9 @@ class SettingsActivity : SimpleActivity() {
     private fun setupExportSettings() {
         binding.settingsExportHolder.setOnClickListener {
             val configItems = LinkedHashMap<String, Any>().apply {
-                put(TEXT_COLOR, config.textColor)
-                put(BACKGROUND_COLOR, config.backgroundColor)
-                put(PRIMARY_COLOR, config.primaryColor)
-                put(ACCENT_COLOR, config.accentColor)
-                put(APP_ICON_COLOR, config.appIconColor)
                 put(USE_ENGLISH, config.useEnglish)
                 put(WAS_USE_ENGLISH_TOGGLED, config.wasUseEnglishToggled)
                 put(WIDGET_BG_COLOR, config.widgetBgColor)
-                put(WIDGET_TEXT_COLOR, config.widgetTextColor)
                 put(DATE_FORMAT, config.dateFormat)
                 put(USE_24_HOUR_FORMAT, config.use24HourFormat)
                 put(INCLUDED_FOLDERS, TextUtils.join(",", config.includedFolders))
@@ -1041,21 +1027,9 @@ class SettingsActivity : SimpleActivity() {
 
         for ((key, value) in configValues) {
             when (key) {
-                TEXT_COLOR -> config.textColor = value.toInt()
-                BACKGROUND_COLOR -> config.backgroundColor = value.toInt()
-                PRIMARY_COLOR -> config.primaryColor = value.toInt()
-                ACCENT_COLOR -> config.accentColor = value.toInt()
-                APP_ICON_COLOR -> {
-                    if (getAppIconColors().contains(value.toInt())) {
-                        config.appIconColor = value.toInt()
-                        checkAppIconColor()
-                    }
-                }
-
                 USE_ENGLISH -> config.useEnglish = value.toBoolean()
                 WAS_USE_ENGLISH_TOGGLED -> config.wasUseEnglishToggled = value.toBoolean()
                 WIDGET_BG_COLOR -> config.widgetBgColor = value.toInt()
-                WIDGET_TEXT_COLOR -> config.widgetTextColor = value.toInt()
                 DATE_FORMAT -> config.dateFormat = value.toString()
                 USE_24_HOUR_FORMAT -> config.use24HourFormat = value.toBoolean()
                 INCLUDED_FOLDERS -> config.addIncludedFolders(value.toStringSet())

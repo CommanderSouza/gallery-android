@@ -750,7 +750,7 @@ class MediaAdapter(
                 skipMemoryCacheAtPaths = rotatedImagePaths,
                 onError = {
                     mediumThumbnail.scaleType = ImageView.ScaleType.CENTER
-                    mediumThumbnail.setImageDrawable(AppCompatResources.getDrawable(activity, R.drawable.ic_vector_warning_colored))
+                    mediumThumbnail.setImageDrawable(AppCompatResources.getDrawable(activity, R.drawable.ic_broken_image_vector))
                 }
             )
 

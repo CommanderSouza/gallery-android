@@ -11,6 +11,6 @@
     android:text="@string/failed_to_load_media"
     android:textAlignment="center"
     android:visibility="gone"
-    app:drawableTopCompat="@drawable/ic_vector_warning_colored"
+    app:drawableTopCompat="@drawable/ic_broken_image_vector"
     tools:alpha="1"
     tools:visibility="visible" />

@@ -102,7 +102,7 @@ class ChangeFolderThumbnailStyleDialog(val activity: BaseSimpleActivity, val cal
 
             val options = RequestOptions().centerCrop()
             var builder = Glide.with(activity)
-                .load(R.drawable.sample_logo)
+                .load(R.drawable.sample_photo)
                 .apply(options)
 
             if (useRoundedCornersLayout) {

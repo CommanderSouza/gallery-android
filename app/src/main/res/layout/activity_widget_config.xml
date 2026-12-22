@@ -89,21 +89,12 @@
 
         </RelativeLayout>
 
-        <ImageView
-            android:id="@+id/config_bg_color"
-            android:layout_width="@dimen/widget_colorpicker_size"
-            android:layout_height="@dimen/widget_colorpicker_size"
-            android:layout_above="@+id/config_text_color"
-            android:layout_margin="@dimen/tiny_margin" />
-
         <RelativeLayout
             android:id="@+id/config_bg_seekbar_holder"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_alignTop="@+id/config_bg_color"
-            android:layout_alignBottom="@+id/config_bg_color"
-            android:layout_marginStart="@dimen/medium_margin"
-            android:layout_toEndOf="@+id/config_bg_color"
+            android:layout_height="@dimen/widget_colorpicker_size"
+            android:layout_above="@+id/config_save"
+            android:layout_marginBottom="@dimen/medium_margin"
             android:background="@drawable/widget_config_seekbar_background">
 
             <org.fossify.commons.views.MySeekBar
@@ -115,13 +106,6 @@
                 android:paddingRight="@dimen/activity_margin" />
 
         </RelativeLayout>
-
-        <ImageView
-            android:id="@+id/config_text_color"
-            android:layout_width="@dimen/widget_colorpicker_size"
-            android:layout_height="@dimen/widget_colorpicker_size"
-            android:layout_alignParentBottom="true"
-            android:layout_margin="@dimen/tiny_margin" />
 
         <Button
             android:id="@+id/config_save"
