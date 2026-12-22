@@ -714,7 +714,8 @@ fun Context.loadImageBase(
         val cornerSize =
             if (roundCorners == ROUNDED_CORNERS_SMALL) org.fossify.commons.R.dimen.rounded_corner_radius_small else org.fossify.commons.R.dimen.rounded_corner_radius_big
         val cornerRadius = resources.getDimension(cornerSize).toInt()
-        val roundedCornersTransform = RoundedCorners(cornerRadius)
+        // Glide takes no radius of 0, which is what Escale gives for square corners
+        val roundedCornersTransform = RoundedCorners(cornerRadius.coerceAtLeast(1))
         options.optionalTransform(MultiTransformation(CenterCrop(), roundedCornersTransform))
         options.optionalTransform(
             WebpDrawable::class.java,
@@ -789,7 +790,7 @@ fun Context.loadSVG(
         }
 
         val cornerRadius = resources.getDimension(cornerSize).toInt()
-        builder = builder.transform(CenterCrop(), RoundedCorners(cornerRadius))
+        builder = builder.transform(CenterCrop(), RoundedCorners(cornerRadius.coerceAtLeast(1)))
     }
 
     builder.into(target)

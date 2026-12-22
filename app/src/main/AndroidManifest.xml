@@ -59,6 +59,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Escale opens it, by the same name as in its other apps -->
+        <activity
+            android:name="local.gallery.android.MainActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <activity
             android:name=".activities.MainActivity"
             android:configChanges="orientation"
@@ -291,6 +297,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
         </provider>
+
+        <provider
+            android:name="local.gallery.android.ShareWithEscale"
+            android:authorities="${applicationId}.escale"
+            android:exported="true" />
 
         <receiver
             android:name=".receivers.RefreshMediaReceiver"

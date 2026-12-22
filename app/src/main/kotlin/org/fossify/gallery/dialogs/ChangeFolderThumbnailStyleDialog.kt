@@ -107,7 +107,7 @@ class ChangeFolderThumbnailStyleDialog(val activity: BaseSimpleActivity, val cal
 
             if (useRoundedCornersLayout) {
                 val cornerRadius = root.resources.getDimension(org.fossify.commons.R.dimen.rounded_corner_radius_big).toInt()
-                builder = builder.transform(CenterCrop(), RoundedCorners(cornerRadius))
+                builder = builder.transform(CenterCrop(), RoundedCorners(cornerRadius.coerceAtLeast(1)))
                 sampleBinding.dirName.setTextColor(activity.getProperTextColor())
                 sampleBinding.photoCnt.setTextColor(activity.getProperTextColor())
             }
