@@ -58,7 +58,10 @@ git -C $cache -c core.sshCommand=ssh fetch -q --prune origin; or exit 1
 # Git reads the token itself, so it is in no command line.
 set login '!f() { echo username=CommanderSouza; echo "password=$(cat ~/.secrets/github.token)"; }; f'
 git -C $cache -c credential.helper= -c credential.helper=$login push -q https://github.com/CommanderSouza/gallery-android.git main $tag; or exit 1
-git -C $cache push -q git@codeberg.org:souzaricardo/gallery-android.git main $tag
+# The history is too big for Codeberg's limit, so each version is one commit with the current code there.
+git -C $cache fetch -q git@codeberg.org:souzaricardo/gallery-android.git main
+and set shot (git -C $cache commit-tree "main^{tree}" -p FETCH_HEAD -m "Gallery $ver (full history on GitHub)")
+and git -C $cache push -q git@codeberg.org:souzaricardo/gallery-android.git $shot:refs/heads/main
 or echo "Codeberg did not take the code: go on without it." >&2
 
 set notes "Gallery $ver. Install or update with Obtainium, or download the APK below."
