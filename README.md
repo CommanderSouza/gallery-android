@@ -2,7 +2,7 @@
 
 Gallery shows and edits the photos and videos on an Android phone. It is a fork of
 [Fossify Gallery](https://github.com/FossifyOrg/Gallery), made to look and work as one with
-[Escale](https://git.disroot.org/souzaricardo/escale), a launcher. It does not use the network.
+[Escale](https://github.com/CommanderSouza/escale), a launcher. It does not use the network.
 
 <img src="docs/screenshot.png" alt="Gallery: the folders, and one folder in the dark theme" width="620">
 
@@ -25,12 +25,12 @@ settings, donation pages or rating prompts. The rest follows its releases.
 ## Build
 
 ```sh
-git clone --recurse-submodules https://git.disroot.org/souzaricardo/gallery-android.git
+git clone --recurse-submodules https://github.com/CommanderSouza/gallery-android.git
 cd gallery-android
 mise exec -- gradle assembleDebug
 ```
 
-`commons/` is [escale-commons](https://git.disroot.org/souzaricardo/escale-commons), a fork of Fossify's shared
+`commons/` is [escale-commons](https://github.com/CommanderSouza/escale-commons), a fork of Fossify's shared
 library, built together with the app. `fish tools/release.fish` publishes the version in `gradle.properties`,
 signed with the key in `~/.secrets/`.
 
