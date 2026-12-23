@@ -4,7 +4,7 @@ Gallery shows and edits the photos and videos on an Android phone. It is a fork 
 [Fossify Gallery](https://github.com/FossifyOrg/Gallery), made to look and work as one with
 [Escale](https://github.com/CommanderSouza/escale), a launcher. It does not use the network.
 
-<img src="docs/screenshot.png" alt="Gallery: the folders, and one folder in the dark theme" width="620">
+<img src="docs/screenshot.png" alt="Gallery: the settings, light and dark" width="480">
 
 ## Features
 
