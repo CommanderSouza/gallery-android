@@ -1,15 +1,12 @@
 package org.fossify.gallery.fragments
 
-import android.graphics.drawable.LayerDrawable
-import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.res.ResourcesCompat
+import androidx.core.os.bundleOf
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import org.fossify.commons.extensions.*
+import org.fossify.commons.extensions.onSeekBarChangeListener
+import org.fossify.commons.extensions.updateTextColors
+import org.fossify.commons.fragments.BaseBottomSheetDialogFragment
 import org.fossify.commons.views.MySeekBar
 import org.fossify.commons.views.MyTextView
 import org.fossify.gallery.R
@@ -18,7 +15,7 @@ import org.fossify.gallery.extensions.config
 import org.fossify.gallery.helpers.Config
 import org.fossify.gallery.interfaces.PlaybackSpeedListener
 
-class PlaybackSpeedFragment : BottomSheetDialogFragment() {
+class PlaybackSpeedFragment : BaseBottomSheetDialogFragment() {
     private val MIN_PLAYBACK_SPEED = 0.25f
     private val MAX_PLAYBACK_SPEED = 3f
     private val MAX_PROGRESS = (MAX_PLAYBACK_SPEED * 100 + MIN_PLAYBACK_SPEED * 100).toInt()
@@ -28,31 +25,21 @@ class PlaybackSpeedFragment : BottomSheetDialogFragment() {
     private var seekBar: MySeekBar? = null
     private var listener: PlaybackSpeedListener? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.CustomBottomSheetDialogTheme)
+    init {
+        arguments = bundleOf(BOTTOM_SHEET_TITLE to R.string.playback_speed)
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun setupContentView(parent: ViewGroup) {
         val config = requireContext().config
-        val binding = FragmentPlaybackSpeedBinding.inflate(inflater, container, false)
-        val background = ResourcesCompat.getDrawable(resources, org.fossify.commons.R.drawable.bottom_sheet_bg, requireContext().theme)
-        (background as LayerDrawable).findDrawableByLayerId(org.fossify.commons.R.id.bottom_sheet_background)
-            .applyColorFilter(requireContext().getProperBackgroundColor())
-
-        binding.apply {
+        FragmentPlaybackSpeedBinding.inflate(layoutInflater, parent, true).apply {
             seekBar = playbackSpeedSeekbar
-            root.setBackgroundDrawable(background)
             requireContext().updateTextColors(playbackSpeedHolder)
-            playbackSpeedSlow.applyColorFilter(requireContext().getProperTextColor())
-            playbackSpeedFast.applyColorFilter(requireContext().getProperTextColor())
             playbackSpeedSlow.setOnClickListener { reduceSpeed() }
             playbackSpeedFast.setOnClickListener { increaseSpeed() }
             initSeekbar(playbackSpeedSeekbar, playbackSpeedLabel, config)
         }
 
         (dialog as? BottomSheetDialog)?.behavior?.state = BottomSheetBehavior.STATE_EXPANDED
-        return binding.root
     }
 
     private fun initSeekbar(seekbar: MySeekBar, speedLabel: MyTextView, config: Config) {

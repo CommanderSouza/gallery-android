@@ -5,8 +5,6 @@ import androidx.appcompat.widget.PopupMenu
 import org.fossify.commons.activities.BaseSimpleActivity
 import org.fossify.commons.adapters.MyRecyclerViewAdapter
 import org.fossify.commons.extensions.getPopupMenuTheme
-import org.fossify.commons.extensions.getProperTextColor
-import org.fossify.commons.extensions.setupViewBackground
 import org.fossify.commons.interfaces.RefreshRecyclerViewListener
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.gallery.databinding.ItemManageFolderBinding
@@ -63,20 +61,11 @@ class ManageFoldersAdapter(
 
     private fun setupView(view: View, folder: String) {
         ItemManageFolderBinding.bind(view).apply {
-            root.setupViewBackground(activity)
             manageFolderHolder.isSelected = selectedKeys.contains(folder.hashCode())
-            manageFolderTitle.apply {
-                text = folder
-                setTextColor(context.getProperTextColor())
-            }
-
-            overflowMenuIcon.drawable.apply {
-                mutate()
-                setTint(activity.getProperTextColor())
-            }
+            manageFolderTitle.text = folder
 
             overflowMenuIcon.setOnClickListener {
-                showPopupMenu(overflowMenuAnchor, folder)
+                showPopupMenu(overflowMenuIcon, folder)
             }
         }
     }
@@ -88,6 +77,7 @@ class ManageFoldersAdapter(
 
         PopupMenu(contextTheme, view, Gravity.END).apply {
             inflate(getActionMenuId())
+            setForceShowIcon(true)
             setOnMenuItemClickListener { item ->
                 val eventTypeId = folder.hashCode()
                 when (item.itemId) {

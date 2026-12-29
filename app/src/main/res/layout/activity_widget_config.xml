@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/config_coordinator"
     android:layout_width="match_parent"
@@ -16,6 +17,7 @@
             android:id="@+id/folder_picker_holder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/viewer_bar_background"
             android:paddingBottom="@dimen/activity_margin">
 
             <RelativeLayout
@@ -23,7 +25,7 @@
                 style="@style/SettingsHolderCheckboxStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground">
+                android:background="@null">
 
                 <org.fossify.commons.views.MyMaterialSwitch
                     android:id="@+id/folder_picker_show_folder_name"
@@ -44,14 +46,12 @@
                 android:paddingHorizontal="@dimen/settings_label_start_margin"
                 android:text="@string/folder_on_widget" />
 
-            <org.fossify.commons.views.MyTextView
+            <TextView
                 android:id="@+id/folder_picker_value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/EscaleTonalButton"
                 android:layout_below="@+id/folder_picker_label"
                 android:layout_marginStart="@dimen/settings_label_start_margin"
-                android:background="@drawable/button_background"
-                android:padding="@dimen/normal_margin"
+                app:drawableStartCompat="@drawable/ic_folder_open_vector"
                 tools:text="@string/internal" />
 
         </RelativeLayout>
@@ -95,7 +95,7 @@
             android:layout_height="@dimen/widget_colorpicker_size"
             android:layout_above="@+id/config_save"
             android:layout_marginBottom="@dimen/medium_margin"
-            android:background="@drawable/widget_config_seekbar_background">
+            android:background="@drawable/viewer_bar_background">
 
             <org.fossify.commons.views.MySeekBar
                 android:id="@+id/config_bg_seekbar"

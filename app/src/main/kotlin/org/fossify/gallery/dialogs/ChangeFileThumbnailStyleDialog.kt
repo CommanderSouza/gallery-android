@@ -64,6 +64,6 @@ class ChangeFileThumbnailStyleDialog(val activity: BaseSimpleActivity) : DialogI
     }
 
     private fun updateThumbnailSpacingText() {
-        binding.dialogFileStyleSpacing.text = "${thumbnailSpacing}x"
+        binding.dialogFileStyleSpacing.text = "$thumbnailSpacing dp"
     }
 }

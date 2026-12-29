@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.widget.RemoteViews
 import com.bumptech.glide.signature.ObjectKey
@@ -50,7 +49,6 @@ class WidgetConfigureActivity : SimpleActivity() {
         updateTextColors(binding.folderPickerHolder)
         val primaryColor = getProperPrimaryColor()
         binding.configBgSeekbar.setColors(getProperTextColor(), primaryColor, primaryColor)
-        binding.folderPickerHolder.background = ColorDrawable(getProperBackgroundColor())
 
         binding.folderPickerShowFolderName.isChecked = config.showWidgetFolderName
         handleFolderNameDisplay()

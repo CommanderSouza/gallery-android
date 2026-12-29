@@ -1,38 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/manage_folder_holder"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/tiny_margin"
-    android:clickable="true"
-    android:focusable="true"
-    android:paddingStart="@dimen/activity_margin">
+    style="@style/EscaleRow"
+    android:paddingEnd="@dimen/small_margin">
 
     <org.fossify.commons.views.MyTextView
         android:id="@+id/manage_folder_title"
-        android:layout_width="match_parent"
+        style="@style/EscaleRowTitle"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_marginTop="@dimen/medium_margin"
-        android:layout_toStartOf="@+id/overflow_menu_icon"
+        android:layout_weight="1"
+        android:paddingVertical="@dimen/normal_margin"
         tools:text="/Internal/DCIM" />
 
     <ImageView
         android:id="@+id/overflow_menu_icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
-        android:layout_centerVertical="true"
+        android:layout_width="@dimen/normal_icon_size"
+        android:layout_height="@dimen/normal_icon_size"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:padding="@dimen/activity_margin"
-        android:src="@drawable/ic_three_dots_vector" />
+        android:contentDescription="@string/more_options"
+        android:scaleType="center"
+        android:src="@drawable/ic_three_dots_vector"
+        app:tint="@color/escale_on_surface_variant" />
 
-    <View
-        android:id="@+id/overflow_menu_anchor"
-        style="@style/OverflowMenuAnchorStyle"
-        android:layout_alignParentEnd="true"
-        android:layout_centerVertical="true" />
-
-</RelativeLayout>
+</LinearLayout>

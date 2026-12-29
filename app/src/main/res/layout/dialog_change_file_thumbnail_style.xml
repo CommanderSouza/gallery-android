@@ -16,9 +16,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/ripple_top_corners"
-            android:paddingStart="@dimen/activity_margin"
+            android:paddingStart="@dimen/settings_label_start_margin"
             android:paddingTop="@dimen/bigger_margin"
-            android:paddingEnd="@dimen/activity_margin"
+            android:paddingEnd="@dimen/settings_label_start_margin"
             android:paddingBottom="@dimen/bigger_margin">
 
             <org.fossify.commons.views.MyTextView
@@ -29,7 +29,6 @@
                 android:layout_toStartOf="@+id/dialog_file_style_spacing"
                 android:ellipsize="end"
                 android:lines="1"
-                android:paddingStart="@dimen/small_margin"
                 android:paddingEnd="@dimen/medium_margin"
                 android:text="@string/thumbnail_spacing" />
 
@@ -38,7 +37,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
-                android:layout_marginEnd="@dimen/normal_margin"
                 android:background="@null"
                 android:clickable="false"
                 tools:text="1x" />
