@@ -25,7 +25,6 @@ import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat.Type
 import androidx.core.view.updateLayoutParams
@@ -61,7 +60,6 @@ import org.fossify.commons.extensions.getVideoResolution
 import org.fossify.commons.extensions.isGone
 import org.fossify.commons.extensions.isVisible
 import org.fossify.commons.extensions.onGlobalLayout
-import org.fossify.commons.extensions.setDrawablesRelativeWithIntrinsicBounds
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.updateTextColors
@@ -574,6 +572,7 @@ class VideoFragment : ViewPagerFragment(), TextureView.SurfaceTextureListener,
                         binding.videoPlayOutline.beGone()
                         text = error.getFriendlyMessage(context)
                         setTextColor(if (context.config.blackBackground) Color.WHITE else context.getProperTextColor())
+                        compoundDrawableTintList = textColors
                         fadeIn()
                     } else {
                         beGone()
@@ -679,20 +678,6 @@ class VideoFragment : ViewPagerFragment(), TextureView.SurfaceTextureListener,
     }
 
     override fun updatePlaybackSpeed(speed: Float) {
-        val isSlow = speed < 1f
-        if (isSlow != binding.bottomVideoTimeHolder.videoPlaybackSpeed.tag as? Boolean) {
-            binding.bottomVideoTimeHolder.videoPlaybackSpeed.tag = isSlow
-
-            val drawableId =
-                if (isSlow) R.drawable.ic_playback_speed_slow_vector else R.drawable.ic_playback_speed_vector
-            context?.let {
-                binding.bottomVideoTimeHolder.videoPlaybackSpeed
-                    .setDrawablesRelativeWithIntrinsicBounds(
-                        AppCompatResources.getDrawable(it, drawableId)
-                    )
-            }
-        }
-
         @SuppressLint("SetTextI18n")
         binding.bottomVideoTimeHolder.videoPlaybackSpeed.text =
             "${DecimalFormat("#.##").format(speed)}x"
@@ -817,11 +802,12 @@ class VideoFragment : ViewPagerFragment(), TextureView.SurfaceTextureListener,
         }
 
         if (!wasEnded || !mConfig.loopVideos) {
-            mPlayPauseButton.setImageResource(org.fossify.commons.R.drawable.ic_pause_outline_vector)
+            mPlayPauseButton.setImageResource(org.fossify.commons.R.drawable.ic_pause_vector)
         }
 
         if (!mWasVideoStarted) {
             binding.videoPlayOutline.beGone()
+            binding.bottomVideoTimeHolder.videoControls.beVisible()
             mPlayPauseButton.beVisible()
             binding.bottomVideoTimeHolder.videoToggleMute.beVisible()
             binding.bottomVideoTimeHolder.videoPlaybackSpeed.beVisible()
@@ -847,7 +833,7 @@ class VideoFragment : ViewPagerFragment(), TextureView.SurfaceTextureListener,
             mExoPlayer?.playWhenReady = false
         }
 
-        mPlayPauseButton.setImageResource(org.fossify.commons.R.drawable.ic_play_outline_vector)
+        mPlayPauseButton.setImageResource(R.drawable.ic_play_vector)
         activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         mPositionAtPause = mExoPlayer?.currentPosition ?: 0L
     }

@@ -31,12 +31,18 @@
             android:id="@+id/crop_image_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_above="@+id/bottom_set_wallpaper_actions"
+            android:layout_marginStart="@dimen/normal_margin"
+            android:layout_marginEnd="@dimen/normal_margin"
             app:cropBackgroundColor="@color/crop_image_view_background"
             app:cropInitialCropWindowPaddingRatio="0" />
 
         <include
             android:id="@+id/bottom_set_wallpaper_actions"
-            layout="@layout/bottom_set_wallpaper_actions" />
+            layout="@layout/bottom_set_wallpaper_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true" />
 
     </RelativeLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

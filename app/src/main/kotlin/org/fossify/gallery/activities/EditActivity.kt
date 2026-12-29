@@ -2,7 +2,6 @@ package org.fossify.gallery.activities
 
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.graphics.Point
 import android.net.Uri
 import android.os.Bundle
@@ -11,6 +10,7 @@ import android.provider.MediaStore
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
+import androidx.core.view.children
 import androidx.exifinterface.media.ExifInterface
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
@@ -25,7 +25,6 @@ import com.canhub.cropper.CropImageView
 import com.zomato.photofilters.FilterPack
 import com.zomato.photofilters.imageprocessors.Filter
 import org.fossify.commons.dialogs.ColorPickerDialog
-import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.setFillWithStroke
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beGoneIf
@@ -75,6 +74,7 @@ import org.fossify.gallery.helpers.ASPECT_RATIO_FREE
 import org.fossify.gallery.helpers.ASPECT_RATIO_ONE_ONE
 import org.fossify.gallery.helpers.ASPECT_RATIO_OTHER
 import org.fossify.gallery.helpers.ASPECT_RATIO_SIXTEEN_NINE
+import org.fossify.gallery.helpers.ButtonGroup
 import org.fossify.gallery.helpers.ColorModeHelper
 import org.fossify.gallery.helpers.FilterThumbnailsManager
 import org.fossify.gallery.helpers.getPermissionToRequest
@@ -299,6 +299,7 @@ class EditActivity : BaseCropActivity() {
                     if (isCropIntent) {
                         binding.bottomEditorPrimaryActions.bottomPrimaryFilter.beGone()
                         binding.bottomEditorPrimaryActions.bottomPrimaryDraw.beGone()
+                        ButtonGroup.draw(binding.bottomEditorPrimaryActions.root)
                     }
 
                     return false
@@ -514,13 +515,7 @@ class EditActivity : BaseCropActivity() {
         binding.bottomEditorPrimaryActions.bottomPrimaryDraw.setOnClickListener {
             bottomDrawClicked()
         }
-        arrayOf(
-            binding.bottomEditorPrimaryActions.bottomPrimaryFilter,
-            binding.bottomEditorPrimaryActions.bottomPrimaryCropRotate,
-            binding.bottomEditorPrimaryActions.bottomPrimaryDraw
-        ).forEach {
-            it.showContentDescriptionOnLongClick()
-        }
+        ButtonGroup.draw(binding.bottomEditorPrimaryActions.root)
     }
 
     private fun bottomFilterClicked() {
@@ -618,6 +613,7 @@ class EditActivity : BaseCropActivity() {
             }
         }
 
+        ButtonGroup.draw(binding.bottomAspectRatios.root)
         updateAspectRatioButtons()
     }
 
@@ -660,22 +656,10 @@ class EditActivity : BaseCropActivity() {
             loadDrawCanvas()
         }
 
-        arrayOf(
-            binding.bottomEditorPrimaryActions.bottomPrimaryFilter,
-            binding.bottomEditorPrimaryActions.bottomPrimaryCropRotate,
-            binding.bottomEditorPrimaryActions.bottomPrimaryDraw
-        ).forEach {
-            it.applyColorFilter(Color.WHITE)
+        val primaryActions = with(binding.bottomEditorPrimaryActions) {
+            listOf(bottomPrimaryFilter, bottomPrimaryCropRotate, bottomPrimaryDraw)
         }
-
-        val currentPrimaryActionButton = when (currPrimaryAction) {
-            PRIMARY_ACTION_FILTER -> binding.bottomEditorPrimaryActions.bottomPrimaryFilter
-            PRIMARY_ACTION_CROP_ROTATE -> binding.bottomEditorPrimaryActions.bottomPrimaryCropRotate
-            PRIMARY_ACTION_DRAW -> binding.bottomEditorPrimaryActions.bottomPrimaryDraw
-            else -> null
-        }
-
-        currentPrimaryActionButton?.applyColorFilter(getProperPrimaryColor())
+        ButtonGroup.choose(primaryActions, primaryActions.getOrNull(currPrimaryAction - PRIMARY_ACTION_FILTER))
         binding.bottomEditorFilterActions.root.beVisibleIf(currPrimaryAction == PRIMARY_ACTION_FILTER)
         binding.bottomEditorCropRotateActions.root.beVisibleIf(currPrimaryAction == PRIMARY_ACTION_CROP_ROTATE)
         binding.bottomEditorDrawActions.root.beVisibleIf(currPrimaryAction == PRIMARY_ACTION_DRAW)
@@ -773,44 +757,29 @@ class EditActivity : BaseCropActivity() {
     }
 
     private fun updateAspectRatioButtons() {
-        arrayOf(
-            binding.bottomAspectRatios.bottomAspectRatioFree,
-            binding.bottomAspectRatios.bottomAspectRatioOneOne,
-            binding.bottomAspectRatios.bottomAspectRatioFourThree,
-            binding.bottomAspectRatios.bottomAspectRatioSixteenNine,
-            binding.bottomAspectRatios.bottomAspectRatioOther,
-        ).forEach {
-            it.setTextColor(Color.WHITE)
+        with(binding.bottomAspectRatios) {
+            val chosen = when (currAspectRatio) {
+                ASPECT_RATIO_FREE -> bottomAspectRatioFree
+                ASPECT_RATIO_ONE_ONE -> bottomAspectRatioOneOne
+                ASPECT_RATIO_FOUR_THREE -> bottomAspectRatioFourThree
+                ASPECT_RATIO_SIXTEEN_NINE -> bottomAspectRatioSixteenNine
+                else -> bottomAspectRatioOther
+            }
+            ButtonGroup.choose(root.children.toList(), chosen)
         }
-
-        val currentAspectRatioButton = when (currAspectRatio) {
-            ASPECT_RATIO_FREE -> binding.bottomAspectRatios.bottomAspectRatioFree
-            ASPECT_RATIO_ONE_ONE -> binding.bottomAspectRatios.bottomAspectRatioOneOne
-            ASPECT_RATIO_FOUR_THREE -> binding.bottomAspectRatios.bottomAspectRatioFourThree
-            ASPECT_RATIO_SIXTEEN_NINE -> binding.bottomAspectRatios.bottomAspectRatioSixteenNine
-            else -> binding.bottomAspectRatios.bottomAspectRatioOther
-        }
-
-        currentAspectRatioButton.setTextColor(getProperPrimaryColor())
     }
 
     private fun updateCropRotateActionButtons() {
-        arrayOf(binding.bottomEditorCropRotateActions.bottomAspectRatio).forEach {
-            it.applyColorFilter(Color.WHITE)
-        }
-
-        val primaryActionView = when (currCropRotateAction) {
-            CROP_ROTATE_ASPECT_RATIO -> binding.bottomEditorCropRotateActions.bottomAspectRatio
-            else -> null
-        }
-
-        primaryActionView?.applyColorFilter(getProperPrimaryColor())
+        ButtonGroup.setOn(
+            button = binding.bottomEditorCropRotateActions.bottomAspectRatio,
+            on = currCropRotateAction == CROP_ROTATE_ASPECT_RATIO
+        )
     }
 
     private fun updateDrawColor(color: Int) {
         drawColor = color
         binding.bottomEditorDrawActions.bottomDrawColor
-            .setFillWithStroke(color, getProperBackgroundColor())
+            .setFillWithStroke(color, getColor(org.fossify.commons.R.color.escale_surface_bright))
         config.lastEditorDrawColor = color
         binding.editorDrawCanvas.updateColor(color)
     }

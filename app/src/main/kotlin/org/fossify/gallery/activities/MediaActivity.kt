@@ -90,7 +90,7 @@ import org.fossify.gallery.helpers.DIRECTORY
 import org.fossify.gallery.helpers.GET_ANY_INTENT
 import org.fossify.gallery.helpers.GET_IMAGE_INTENT
 import org.fossify.gallery.helpers.GET_VIDEO_INTENT
-import org.fossify.gallery.helpers.GridSpacingItemDecoration
+import org.fossify.gallery.helpers.GridSpacing
 import org.fossify.gallery.helpers.IS_IN_RECYCLE_BIN
 import org.fossify.gallery.helpers.MAX_COLUMN_COUNT
 import org.fossify.gallery.helpers.MediaFetcher
@@ -109,7 +109,6 @@ import org.fossify.gallery.helpers.VIDEO_PLAYER_SYSTEM
 import org.fossify.gallery.interfaces.MediaOperationsListener
 import org.fossify.gallery.models.Medium
 import org.fossify.gallery.models.ThumbnailItem
-import org.fossify.gallery.models.ThumbnailSection
 import java.io.File
 import java.io.IOException
 
@@ -147,6 +146,7 @@ class MediaActivity : SimpleActivity(), MediaOperationsListener {
     private var mStoredThumbnailSpacing = 0
 
     private val binding by viewBinding(ActivityMediaBinding::inflate)
+    private val spacing by lazy { GridSpacing(binding.mediaGrid) }
 
     companion object {
         var mMedia = ArrayList<ThumbnailItem>()
@@ -451,7 +451,7 @@ class MediaActivity : SimpleActivity(), MediaOperationsListener {
                         binding.mediaFastscroller.beVisible()
                     }
 
-                    handleGridSpacing(grouped)
+                    handleGridSpacing()
                     getMediaAdapter()?.updateMedia(grouped)
                 }
             } catch (ignored: Exception) {
@@ -828,34 +828,11 @@ class MediaActivity : SimpleActivity(), MediaOperationsListener {
         mZoomListener = null
     }
 
-    private fun handleGridSpacing(media: ArrayList<ThumbnailItem> = mMedia) {
-        val viewType = config.getFolderViewType(if (mShowAll) SHOW_ALL else mPath)
-        if (viewType == VIEW_TYPE_GRID) {
-            val spanCount = config.mediaColumnCnt
-            val spacing = config.thumbnailSpacing
-            val useGridPosition = media.firstOrNull() is ThumbnailSection
-
-            var currentGridDecoration: GridSpacingItemDecoration? = null
-            if (binding.mediaGrid.itemDecorationCount > 0) {
-                currentGridDecoration =
-                    binding.mediaGrid.getItemDecorationAt(0) as GridSpacingItemDecoration
-                currentGridDecoration.items = media
-            }
-
-            val newGridDecoration = GridSpacingItemDecoration(
-                spanCount = spanCount,
-                spacing = spacing,
-                isScrollingHorizontally = config.scrollHorizontally,
-                addSideSpacing = config.fileRoundedCorners,
-                items = media,
-                useGridPosition = useGridPosition
-            )
-            if (currentGridDecoration.toString() != newGridDecoration.toString()) {
-                if (currentGridDecoration != null) {
-                    binding.mediaGrid.removeItemDecoration(currentGridDecoration)
-                }
-                binding.mediaGrid.addItemDecoration(newGridDecoration)
-            }
+    private fun handleGridSpacing() {
+        if (config.getFolderViewType(if (mShowAll) SHOW_ALL else mPath) == VIEW_TYPE_GRID) {
+            spacing.tiles(config.thumbnailSpacing, edgeToEdge = !config.fileRoundedCorners)
+        } else {
+            spacing.cards()
         }
     }
 
@@ -1111,23 +1088,6 @@ class MediaActivity : SimpleActivity(), MediaOperationsListener {
             setResult(RESULT_OK, this)
         }
         finish()
-    }
-
-    override fun updateMediaGridDecoration(media: ArrayList<ThumbnailItem>) {
-        var currentGridPosition = 0
-        media.forEach {
-            if (it is Medium) {
-                it.gridPosition = currentGridPosition++
-            } else if (it is ThumbnailSection) {
-                currentGridPosition = 0
-            }
-        }
-
-        if (binding.mediaGrid.itemDecorationCount > 0) {
-            val currentGridDecoration =
-                binding.mediaGrid.getItemDecorationAt(0) as GridSpacingItemDecoration
-            currentGridDecoration.items = media
-        }
     }
 
     private fun setAsDefaultFolder() {

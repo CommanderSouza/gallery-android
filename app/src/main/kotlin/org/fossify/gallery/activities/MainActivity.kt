@@ -118,6 +118,7 @@ import org.fossify.gallery.helpers.GROUP_BY_DATE_TAKEN_MONTHLY
 import org.fossify.gallery.helpers.GROUP_BY_LAST_MODIFIED_DAILY
 import org.fossify.gallery.helpers.GROUP_BY_LAST_MODIFIED_MONTHLY
 import org.fossify.gallery.helpers.GROUP_DESCENDING
+import org.fossify.gallery.helpers.GridSpacing
 import org.fossify.gallery.helpers.LOCATION_INTERNAL
 import org.fossify.gallery.helpers.MAX_COLUMN_COUNT
 import org.fossify.gallery.helpers.MONTH_MILLISECONDS
@@ -193,6 +194,7 @@ class MainActivity : SimpleActivity(), DirectoryOperationsListener {
     private var mStoredPrimaryColor = 0
     private var mStoredStyleString = ""
     private val binding by viewBinding(ActivityMainBinding::inflate)
+    private val spacing by lazy { GridSpacing(binding.directoriesGrid) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -856,12 +858,15 @@ class MainActivity : SimpleActivity(), DirectoryOperationsListener {
         }
 
         layoutManager.spanCount = config.dirColumnCnt
+        // One group of cards runs down the screen; across it, each folder is a card of its own.
+        if (config.scrollHorizontally) spacing.tiles(GridSpacing.FOLDER_GAP, edgeToEdge = false) else spacing.cards()
     }
 
     private fun setupListLayoutManager() {
         val layoutManager = binding.directoriesGrid.layoutManager as MyGridLayoutManager
         layoutManager.spanCount = 1
         layoutManager.orientation = RecyclerView.VERTICAL
+        spacing.cards()
         binding.directoriesRefreshLayout.layoutParams = RelativeLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT

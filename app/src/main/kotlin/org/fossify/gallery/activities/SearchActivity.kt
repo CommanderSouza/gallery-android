@@ -16,7 +16,7 @@ import org.fossify.gallery.adapters.MediaAdapter
 import org.fossify.gallery.asynctasks.GetMediaAsynctask
 import org.fossify.gallery.databinding.ActivitySearchBinding
 import org.fossify.gallery.extensions.*
-import org.fossify.gallery.helpers.GridSpacingItemDecoration
+import org.fossify.gallery.helpers.GridSpacing
 import org.fossify.gallery.helpers.MediaFetcher
 import org.fossify.gallery.helpers.PATH
 import org.fossify.gallery.helpers.SHOW_ALL
@@ -36,6 +36,7 @@ class SearchActivity : SimpleActivity(), MediaOperationsListener {
     private var mAllMedia = ArrayList<ThumbnailItem>()
 
     private val binding by viewBinding(ActivitySearchBinding::inflate)
+    private val spacing by lazy { GridSpacing(binding.searchGrid) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -108,7 +109,7 @@ class SearchActivity : SimpleActivity(), MediaOperationsListener {
                         binding.searchEmptyTextPlaceholder.beGone()
                     }
 
-                    handleGridSpacing(grouped)
+                    handleGridSpacing()
                     getMediaAdapter()?.updateMedia(grouped)
                 }
             } catch (ignored: Exception) {
@@ -127,10 +128,10 @@ class SearchActivity : SimpleActivity(), MediaOperationsListener {
                 binding.searchGrid.adapter = this
             }
             setupLayoutManager()
-            handleGridSpacing(mAllMedia)
+            handleGridSpacing()
         } else if (mLastSearchedText.isEmpty()) {
             (currAdapter as MediaAdapter).updateMedia(mAllMedia)
-            handleGridSpacing(mAllMedia)
+            handleGridSpacing()
         } else {
             textChanged(mLastSearchedText)
         }
@@ -138,17 +139,11 @@ class SearchActivity : SimpleActivity(), MediaOperationsListener {
         setupScrollDirection()
     }
 
-    private fun handleGridSpacing(media: ArrayList<ThumbnailItem>) {
-        val viewType = config.getFolderViewType(SHOW_ALL)
-        if (viewType == VIEW_TYPE_GRID) {
-            if (binding.searchGrid.itemDecorationCount > 0) {
-                binding.searchGrid.removeItemDecorationAt(0)
-            }
-
-            val spanCount = config.mediaColumnCnt
-            val spacing = config.thumbnailSpacing
-            val decoration = GridSpacingItemDecoration(spanCount, spacing, config.scrollHorizontally, config.fileRoundedCorners, media, true)
-            binding.searchGrid.addItemDecoration(decoration)
+    private fun handleGridSpacing() {
+        if (config.getFolderViewType(SHOW_ALL) == VIEW_TYPE_GRID) {
+            spacing.tiles(config.thumbnailSpacing, edgeToEdge = !config.fileRoundedCorners)
+        } else {
+            spacing.cards()
         }
     }
 
@@ -297,6 +292,4 @@ class SearchActivity : SimpleActivity(), MediaOperationsListener {
     }
 
     override fun selectedPaths(paths: ArrayList<String>) {}
-
-    override fun updateMediaGridDecoration(media: ArrayList<ThumbnailItem>) {}
 }

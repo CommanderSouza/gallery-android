@@ -19,7 +19,6 @@ class PortraitPhotosAdapter(val context: Context, val photos: ArrayList<String>,
 
     var currentSelectionIndex = -1
     var views = HashMap<Int, View>()
-    private var strokeBackground = context.resources.getDrawable(R.drawable.stroke_background)
     private val itemWidth = context.resources.getDimension(R.dimen.portrait_photos_stripe_height).toInt()
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -53,11 +52,7 @@ class PortraitPhotosAdapter(val context: Context, val photos: ArrayList<String>,
                     itemWidth
                 }
 
-                portraitPhotoItemThumbnail.background = if (photo.isEmpty() || position != currentSelectionIndex) {
-                    null
-                } else {
-                    strokeBackground
-                }
+                root.isSelected = photo.isNotEmpty() && position == currentSelectionIndex
 
                 val options = RequestOptions()
                     .signature(ObjectKey(photo.getFileKey()))

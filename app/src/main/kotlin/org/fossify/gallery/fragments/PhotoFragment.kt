@@ -587,6 +587,7 @@ class PhotoFragment : ViewPagerFragment() {
                     } else {
                         binding.errorMessageHolder.errorMessage.apply {
                             setTextColor(if (context.config.blackBackground) Color.WHITE else context.getProperTextColor())
+                            compoundDrawableTintList = textColors
                             fadeIn()
                         }
                     }

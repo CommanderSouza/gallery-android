@@ -1,5 +1,6 @@
 package org.fossify.gallery.activities
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.ViewCompat
@@ -9,7 +10,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.appbar.MaterialToolbar
 import kotlinx.coroutines.launch
+import org.fossify.commons.escale.showMenuIcons
+import org.fossify.commons.extensions.getColoredDrawableWithColor
+import org.fossify.commons.extensions.getProperTextColor
+import org.fossify.commons.extensions.setSystemBarsAppearance
 import org.fossify.commons.extensions.updateMarginWithBase
 import org.fossify.commons.extensions.updatePaddingWithBase
 import org.fossify.gallery.extensions.config
@@ -27,6 +33,25 @@ abstract class BaseViewerActivity : SimpleActivity() {
             insets
         }
         registerShowNotchCollector(contentRoot)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Clock and battery lie on the dark shade over the picture, in the light theme too.
+        window.setSystemBarsAppearance(Color.BLACK)
+    }
+
+    /** The bar over a picture: Escale's colours, and a symbol for each item of its menu. */
+    protected fun setupViewerToolbar(toolbar: MaterialToolbar) {
+        val color = getProperTextColor()
+        toolbar.overflowIcon = resources.getColoredDrawableWithColor(
+            drawableId = org.fossify.commons.R.drawable.ic_three_dots_vector,
+            color = color
+        )
+        toolbar.setNavigationIconTint(color)
+        toolbar.setNavigationContentDescription(org.fossify.commons.R.string.back)
+        updateMenuItemColors(toolbar.menu)
+        toolbar.showMenuIcons()
     }
 
     private fun registerShowNotchCollector(view: View) {

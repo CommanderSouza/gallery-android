@@ -3,7 +3,6 @@ package org.fossify.gallery.adapters
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Icon
 import android.text.TextUtils
 import android.view.Menu
@@ -12,7 +11,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -27,8 +25,7 @@ import org.fossify.commons.dialogs.PropertiesDialog
 import org.fossify.commons.dialogs.RenameItemDialog
 import org.fossify.commons.dialogs.RenameItemsDialog
 import org.fossify.commons.dialogs.SecurityDialog
-import org.fossify.commons.extensions.getProperTextColor
-import org.fossify.commons.extensions.applyColorFilter
+import org.fossify.commons.escale.EscaleCards
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
@@ -36,7 +33,6 @@ import org.fossify.commons.extensions.containsNoMedia
 import org.fossify.commons.extensions.convertToBitmap
 import org.fossify.commons.extensions.doesThisOrParentHaveNoMedia
 import org.fossify.commons.extensions.getFilenameFromPath
-import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getTimeFormat
 import org.fossify.commons.extensions.handleDeletePasswordProtection
 import org.fossify.commons.extensions.handleLockedFolderOpening
@@ -85,6 +81,7 @@ import org.fossify.gallery.extensions.loadImage
 import org.fossify.gallery.extensions.mediaDB
 import org.fossify.gallery.extensions.removeNoMedia
 import org.fossify.gallery.extensions.showRecycleBinEmptyingDialog
+import org.fossify.gallery.extensions.showSelectionMenuIcons
 import org.fossify.gallery.extensions.tryCopyMoveFilesTo
 import org.fossify.gallery.helpers.DIRECTORY
 import org.fossify.gallery.helpers.FOLDER_MEDIA_CNT_BRACKETS
@@ -95,8 +92,6 @@ import org.fossify.gallery.helpers.LOCATION_INTERNAL
 import org.fossify.gallery.helpers.LOCATION_SD
 import org.fossify.gallery.helpers.PATH
 import org.fossify.gallery.helpers.RECYCLE_BIN
-import org.fossify.gallery.helpers.ROUNDED_CORNERS_BIG
-import org.fossify.gallery.helpers.ROUNDED_CORNERS_NONE
 import org.fossify.gallery.helpers.ROUNDED_CORNERS_SMALL
 import org.fossify.gallery.helpers.TYPE_GIFS
 import org.fossify.gallery.helpers.TYPE_IMAGES
@@ -232,7 +227,7 @@ class DirectoryAdapter(
 
     override fun getItemKeyPosition(key: Int) = dirs.indexOfFirst { it.path.hashCode() == key }
 
-    override fun onActionModeCreated() {}
+    override fun onActionModeCreated() = activity.showSelectionMenuIcons()
 
     override fun onActionModeDestroyed() {
         if (isDragAndDropping) {
@@ -845,13 +840,9 @@ class DirectoryAdapter(
             }
 
             dirCheck.beVisibleIf(isSelected)
-            if (isSelected) {
-                dirCheck.background?.applyColorFilter(properPrimaryColor)
-                dirCheck.applyColorFilter(contrastColor)
-            }
-
-            if (isListViewType) {
-                dirHolder.isSelected = isSelected
+            dirHolder.isSelected = isSelected
+            if (scrollHorizontally && !isListViewType) {
+                EscaleCards.group(listOf(dirHolder))
             }
 
             if (scrollHorizontally && !isListViewType && folderStyle == FOLDER_STYLE_ROUNDED_CORNERS) {
@@ -874,24 +865,9 @@ class DirectoryAdapter(
 
             if (lockedFolderPaths.contains(directory.path)) {
                 dirLock.beVisible()
-                dirLock.background = ColorDrawable(root.context.getProperBackgroundColor())
-                dirLock.applyColorFilter(root.context.getProperTextColor())
             } else {
                 dirLock.beGone()
-                val roundedCorners = when {
-                    isListViewType -> ROUNDED_CORNERS_SMALL
-                    folderStyle == FOLDER_STYLE_SQUARE -> ROUNDED_CORNERS_NONE
-                    else -> ROUNDED_CORNERS_BIG
-                }
-
-                dirThumbnail.setBackgroundResource(
-                    when (roundedCorners) {
-                        ROUNDED_CORNERS_SMALL -> R.drawable.placeholder_rounded_small
-                        ROUNDED_CORNERS_BIG -> R.drawable.placeholder_rounded_big
-                        else -> R.drawable.placeholder_square
-                    }
-                )
-
+                dirThumbnail.setBackgroundResource(R.drawable.picture_background)
                 activity.loadImage(
                     type = thumbnailType,
                     path = directory.tmb,
@@ -899,11 +875,11 @@ class DirectoryAdapter(
                     horizontalScroll = scrollHorizontally,
                     animateGifs = animateGifs,
                     cropThumbnails = cropThumbnails,
-                    roundCorners = roundedCorners,
+                    roundCorners = ROUNDED_CORNERS_SMALL,
                     signature = directory.getKey(),
                     onError = {
                         dirThumbnail.scaleType = ImageView.ScaleType.CENTER
-                        dirThumbnail.setImageDrawable(AppCompatResources.getDrawable(activity, R.drawable.ic_broken_image_vector))
+                        dirThumbnail.setImageResource(R.drawable.ic_broken_image_vector)
                     }
                 )
             }
@@ -935,23 +911,13 @@ class DirectoryAdapter(
 
             dirName.text = nameCount
 
-            if (isListViewType || folderStyle == FOLDER_STYLE_ROUNDED_CORNERS) {
-                photoCnt.setTextColor(textColor)
-                dirName.setTextColor(textColor)
-                dirLocation.applyColorFilter(textColor)
-            }
-
             if (isListViewType) {
-                dirPath?.setTextColor(textColor)
-                dirPin.applyColorFilter(textColor)
-                dirLocation.applyColorFilter(textColor)
                 dirDragHandle.beVisibleIf(isDragAndDropping)
             } else {
                 dirDragHandleWrapper?.beVisibleIf(isDragAndDropping)
             }
 
             if (isDragAndDropping) {
-                dirDragHandle.applyColorFilter(textColor)
                 dirDragHandle.setOnTouchListener { v, event ->
                     if (event.action == MotionEvent.ACTION_DOWN) {
                         startReorderDragListener?.requestDrag(holder)

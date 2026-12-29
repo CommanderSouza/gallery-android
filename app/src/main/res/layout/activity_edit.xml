@@ -43,6 +43,8 @@
             android:id="@+id/default_image_view"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:layout_marginStart="@dimen/normal_margin"
+            android:layout_marginEnd="@dimen/normal_margin"
             app:layout_constraintBottom_toTopOf="@id/bottom_actions_barrier"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -53,6 +55,8 @@
             android:id="@+id/crop_image_view"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:layout_marginStart="@dimen/normal_margin"
+            android:layout_marginEnd="@dimen/normal_margin"
             android:visibility="gone"
             app:cropBackgroundColor="@color/crop_image_view_background"
             app:cropInitialCropWindowPaddingRatio="0"
@@ -66,6 +70,8 @@
             android:id="@+id/editor_draw_canvas"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:layout_marginStart="@dimen/normal_margin"
+            android:layout_marginEnd="@dimen/normal_margin"
             android:background="@android:color/transparent"
             android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@id/bottom_actions_barrier"
@@ -73,13 +79,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0" />
-
-        <RelativeLayout
-            android:id="@+id/bottom_editor_actions_background"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/bottom_editor_actions_shadow_height"
-            android:background="@drawable/gradient_background"
-            app:layout_constraintBottom_toBottomOf="parent" />
 
         <include
             android:id="@+id/bottom_editor_primary_actions"

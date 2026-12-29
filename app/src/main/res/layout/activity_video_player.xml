@@ -8,21 +8,13 @@
 
     <TextView
         android:id="@+id/playback_speed_pill"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        style="@style/ViewerCard"
         android:layout_alignParentTop="true"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="@dimen/label_start_margin"
-        android:background="@drawable/playback_pill_background"
         android:elevation="10dp"
-        android:paddingStart="@dimen/list_item_padding_horizontal"
-        android:paddingTop="@dimen/list_item_padding_vertical"
-        android:paddingEnd="@dimen/list_item_padding_horizontal"
-        android:paddingBottom="@dimen/list_item_padding_vertical"
         android:text="@string/playback_speed_display_text"
-        android:textColor="@android:color/white"
-        android:textSize="@dimen/list_secondary_text_size"
-        android:textStyle="bold"
+        android:fontFamily="sans-serif-medium"
         android:visibility="gone"
         tools:visibility="visible" />
 
@@ -82,20 +74,13 @@
 
     <TextView
         android:id="@+id/slide_info"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        style="@style/ViewerCard"
         android:layout_above="@id/bottom_video_time_holder"
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="@dimen/big_margin"
         android:alpha="0"
-        android:background="@drawable/black_rounded_background"
         android:gravity="center"
-        android:paddingLeft="@dimen/activity_margin"
-        android:paddingTop="@dimen/medium_margin"
-        android:paddingRight="@dimen/activity_margin"
-        android:paddingBottom="@dimen/medium_margin"
-        android:textColor="@android:color/white"
-        android:textSize="@dimen/extra_big_text_size" />
+        android:textSize="@dimen/big_text_size" />
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/video_appbar"
@@ -108,10 +93,8 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/video_toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:menu="@menu/menu_video_player"
-            app:navigationIcon="@drawable/ic_arrow_left_vector" />
+            style="@style/ViewerToolbar"
+            app:menu="@menu/menu_video_player" />
 
     </com.google.android.material.appbar.AppBarLayout>
 </RelativeLayout>

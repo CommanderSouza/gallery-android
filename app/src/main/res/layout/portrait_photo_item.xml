@@ -10,8 +10,7 @@
         android:id="@+id/portrait_photo_item_thumbnail"
         android:layout_width="@dimen/portrait_photos_stripe_height"
         android:layout_height="@dimen/portrait_photos_stripe_height"
-        android:background="@drawable/stroke_background"
         android:contentDescription="@null"
-        android:padding="@dimen/one_dp" />
+        android:foreground="@drawable/picture_frame_square" />
 
 </RelativeLayout>

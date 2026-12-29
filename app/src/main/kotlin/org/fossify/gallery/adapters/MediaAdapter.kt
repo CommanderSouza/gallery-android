@@ -18,7 +18,7 @@ import org.fossify.commons.adapters.MyRecyclerViewAdapter
 import org.fossify.commons.dialogs.PropertiesDialog
 import org.fossify.commons.dialogs.RenameDialog
 import org.fossify.commons.dialogs.RenameItemDialog
-import org.fossify.commons.extensions.applyColorFilter
+import org.fossify.commons.escale.EscaleTitles
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
@@ -74,13 +74,13 @@ import org.fossify.gallery.extensions.shareMediaPaths
 import org.fossify.gallery.extensions.shareMediumPath
 import org.fossify.gallery.extensions.showRestoreConfirmationDialog
 import org.fossify.gallery.extensions.toggleFileVisibility
+import org.fossify.gallery.extensions.showSelectionMenuIcons
 import org.fossify.gallery.extensions.tryCopyMoveFilesTo
 import org.fossify.gallery.extensions.updateDBMediaPath
 import org.fossify.gallery.extensions.updateFavorite
 import org.fossify.gallery.extensions.updateFavoritePaths
 import org.fossify.gallery.helpers.PATH
 import org.fossify.gallery.helpers.RECYCLE_BIN
-import org.fossify.gallery.helpers.ROUNDED_CORNERS_BIG
 import org.fossify.gallery.helpers.ROUNDED_CORNERS_NONE
 import org.fossify.gallery.helpers.ROUNDED_CORNERS_SMALL
 import org.fossify.gallery.helpers.SHOW_ALL
@@ -103,7 +103,7 @@ class MediaAdapter(
     recyclerView: MyRecyclerView,
     itemClick: (Any) -> Unit
 ) : MyRecyclerViewAdapter(activity, recyclerView, itemClick),
-    RecyclerViewFastScroller.OnPopupTextUpdate {
+    RecyclerViewFastScroller.OnPopupTextUpdate, EscaleTitles {
 
     private val ITEM_SECTION = 0
     private val ITEM_MEDIUM_VIDEO_PORTRAIT = 1
@@ -243,7 +243,7 @@ class MediaAdapter(
 
     override fun getItemKeyPosition(key: Int) = media.indexOfFirst { (it as? Medium)?.path?.hashCode() == key }
 
-    override fun onActionModeCreated() {}
+    override fun onActionModeCreated() = activity.showSelectionMenuIcons()
 
     override fun onActionModeDestroyed() {}
 
@@ -259,6 +259,8 @@ class MediaAdapter(
     }
 
     fun isASectionTitle(position: Int) = media.getOrNull(position) is ThumbnailSection
+
+    override fun isTitle(position: Int) = isASectionTitle(position)
 
     private fun checkHideBtnVisibility(menu: Menu, selectedItems: ArrayList<Medium>) {
         val isInRecycleBin = selectedItems.firstOrNull()?.getIsInRecycleBin() == true
@@ -610,7 +612,6 @@ class MediaAdapter(
 
                 media.removeAll(removeMedia)
                 listener?.tryDeleteFiles(fileDirItems, skipRecycleBin)
-                listener?.updateMediaGridDecoration(media)
                 removeSelectedItems(positions)
                 currentMediaHash = media.hashCode()
             }
@@ -658,25 +659,11 @@ class MediaAdapter(
     private fun setupThumbnail(view: View, medium: Medium) {
         val isSelected = selectedKeys.contains(medium.path.hashCode())
         bindItem(view, medium).apply {
-            val padding = if (config.thumbnailSpacing <= 1) {
-                config.thumbnailSpacing
-            } else {
-                0
-            }
-
-            mediaItemHolder.setPadding(padding, padding, padding, padding)
-
             favorite.beVisibleIf(medium.isFavorite && config.markFavoriteItems)
 
             playPortraitOutline?.beVisibleIf(medium.isVideo() || medium.isPortrait())
             if (medium.isVideo()) {
-                playPortraitOutline?.setImageResource(
-                    if (isListViewType) {
-                        org.fossify.commons.R.drawable.ic_play_outline_vector
-                    } else {
-                        org.fossify.commons.R.drawable.ic_play_vector
-                    }
-                )
+                playPortraitOutline?.setImageResource(R.drawable.ic_play_vector)
                 playPortraitOutline?.beVisible()
             } else if (medium.isPortrait()) {
                 playPortraitOutline?.setImageResource(R.drawable.ic_portrait_photo_vector)
@@ -705,38 +692,23 @@ class MediaAdapter(
                 videoDuration?.text = medium.videoDuration.getFormattedDuration()
             }
             videoDuration?.beVisibleIf(showVideoDuration)
-            if (isListViewType) {
-                videoDuration?.setTextColor(textColor)
-            }
 
             mediumCheck.beVisibleIf(isSelected)
-            if (isSelected) {
-                mediumCheck.background?.applyColorFilter(properPrimaryColor)
-                mediumCheck.applyColorFilter(contrastColor)
-            }
-
-            if (isListViewType) {
-                mediaItemHolder.isSelected = isSelected
-            }
+            mediaItemHolder.isSelected = isSelected
 
             var path = medium.path
             if (hasOTGConnected && root.context.isPathOnOTG(path)) {
                 path = path.getOTGPublicPath(root.context)
             }
 
-            val roundedCorners = when {
-                isListViewType -> ROUNDED_CORNERS_SMALL
-                config.fileRoundedCorners -> ROUNDED_CORNERS_BIG
-                else -> ROUNDED_CORNERS_NONE
-            }
-
+            val roundedCorners = isListViewType || config.fileRoundedCorners
             mediumThumbnail.setBackgroundResource(
-                when (roundedCorners) {
-                    ROUNDED_CORNERS_SMALL -> R.drawable.placeholder_rounded_small
-                    ROUNDED_CORNERS_BIG -> R.drawable.placeholder_rounded_big
-                    else -> R.drawable.placeholder_square
-                }
+                if (roundedCorners) R.drawable.picture_background else R.drawable.picture_background_square
             )
+            if (!isListViewType) {
+                val frame = if (roundedCorners) R.drawable.picture_frame else R.drawable.picture_frame_square
+                mediumThumbnail.foreground = AppCompatResources.getDrawable(activity, frame)
+            }
 
             activity.loadImage(
                 type = medium.type,
@@ -745,26 +717,20 @@ class MediaAdapter(
                 horizontalScroll = scrollHorizontally,
                 animateGifs = animateGifs,
                 cropThumbnails = cropThumbnails,
-                roundCorners = roundedCorners,
+                roundCorners = if (roundedCorners) ROUNDED_CORNERS_SMALL else ROUNDED_CORNERS_NONE,
                 signature = medium.getKey(),
                 skipMemoryCacheAtPaths = rotatedImagePaths,
                 onError = {
                     mediumThumbnail.scaleType = ImageView.ScaleType.CENTER
-                    mediumThumbnail.setImageDrawable(AppCompatResources.getDrawable(activity, R.drawable.ic_broken_image_vector))
+                    mediumThumbnail.setImageResource(R.drawable.ic_broken_image_vector)
                 }
             )
-
-            if (isListViewType) {
-                mediumName.setTextColor(textColor)
-                playPortraitOutline?.applyColorFilter(textColor)
-            }
         }
     }
 
     private fun setupSection(view: View, section: ThumbnailSection) {
         ThumbnailSectionBinding.bind(view).apply {
             thumbnailSection.text = section.title
-            thumbnailSection.setTextColor(textColor)
         }
     }
 

@@ -15,6 +15,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scrollbars="none"
+            app:escaleCards="true"
             app:layoutManager="org.fossify.commons.views.MyGridLayoutManager"
             app:spanCount="@integer/media_columns_vertical_scroll" />
 

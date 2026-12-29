@@ -29,7 +29,6 @@ import android.view.WindowManager
 import android.widget.RelativeLayout
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.media3.common.AudioAttributes
@@ -55,12 +54,10 @@ import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.fadeIn
 import org.fossify.commons.extensions.fadeOut
-import org.fossify.commons.extensions.getColoredDrawableWithColor
 import org.fossify.commons.extensions.getFilenameFromUri
 import org.fossify.commons.extensions.getFormattedDuration
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.onGlobalLayout
-import org.fossify.commons.extensions.setDrawablesRelativeWithIntrinsicBounds
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.updateBrightness
@@ -202,19 +199,7 @@ open class VideoPlayerActivity : BaseViewerActivity(), SeekBar.OnSeekBarChangeLi
     }
 
     private fun setupOptionsMenu() {
-        binding.videoToolbar.apply {
-            setTitleTextColor(Color.WHITE)
-            overflowIcon = resources.getColoredDrawableWithColor(
-                org.fossify.commons.R.drawable.ic_three_dots_vector,
-                Color.WHITE
-            )
-            navigationIcon = resources.getColoredDrawableWithColor(
-                org.fossify.commons.R.drawable.ic_arrow_left_vector,
-                Color.WHITE
-            )
-        }
-
-        updateMenuItemColors(binding.videoToolbar.menu, forceWhiteIcons = true)
+        setupViewerToolbar(binding.videoToolbar)
         binding.videoToolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.menu_force_portrait -> toggleOrientation(SCREEN_ORIENTATION_PORTRAIT)
@@ -290,20 +275,13 @@ open class VideoPlayerActivity : BaseViewerActivity(), SeekBar.OnSeekBarChangeLi
         binding.videoSurfaceFrame.setOnClickListener { toggleFullscreen() }
         binding.videoSurfaceFrame.controller.settings.swallowDoubleTaps = true
 
-        binding.bottomVideoTimeHolder.videoNextFile.beVisibleIf(
-            intent.getBooleanExtra(
-                SHOW_NEXT_ITEM,
-                false
-            )
-        )
+        val hasNext = intent.getBooleanExtra(SHOW_NEXT_ITEM, false)
+        val hasPrevious = intent.getBooleanExtra(SHOW_PREV_ITEM, false)
+        binding.bottomVideoTimeHolder.videoControls.beVisibleIf(hasNext || hasPrevious)
+        binding.bottomVideoTimeHolder.videoNextFile.beVisibleIf(hasNext)
         binding.bottomVideoTimeHolder.videoNextFile.setOnClickListener { handleNextFile() }
 
-        binding.bottomVideoTimeHolder.videoPrevFile.beVisibleIf(
-            intent.getBooleanExtra(
-                SHOW_PREV_ITEM,
-                false
-            )
-        )
+        binding.bottomVideoTimeHolder.videoPrevFile.beVisibleIf(hasPrevious)
         binding.bottomVideoTimeHolder.videoPrevFile.setOnClickListener { handlePrevFile() }
 
         val gestureDetector =
@@ -446,6 +424,7 @@ open class VideoPlayerActivity : BaseViewerActivity(), SeekBar.OnSeekBarChangeLi
                     if (error != null) {
                         text = error.getFriendlyMessage(context)
                         setTextColor(if (context.config.blackBackground) Color.WHITE else context.getProperTextColor())
+                        compoundDrawableTintList = textColors
                         fadeIn()
                     } else {
                         beGone()
@@ -463,6 +442,7 @@ open class VideoPlayerActivity : BaseViewerActivity(), SeekBar.OnSeekBarChangeLi
 
     private fun videoPrepared() {
         if (!mWasVideoStarted) {
+            binding.bottomVideoTimeHolder.videoControls.beVisible()
             binding.bottomVideoTimeHolder.videoTogglePlayPause.beVisible()
             binding.bottomVideoTimeHolder.videoPlaybackSpeed.beVisible()
             binding.bottomVideoTimeHolder.videoToggleMute.beVisible()
@@ -481,7 +461,7 @@ open class VideoPlayerActivity : BaseViewerActivity(), SeekBar.OnSeekBarChangeLi
             if (config.autoplayVideos) {
                 resumeVideo()
             } else {
-                binding.bottomVideoTimeHolder.videoTogglePlayPause.setImageResource(org.fossify.commons.R.drawable.ic_play_outline_vector)
+                binding.bottomVideoTimeHolder.videoTogglePlayPause.setImageResource(R.drawable.ic_play_vector)
             }
         }
     }
@@ -496,7 +476,8 @@ open class VideoPlayerActivity : BaseViewerActivity(), SeekBar.OnSeekBarChangeLi
     }
 
     private fun resumeVideo() {
-        binding.bottomVideoTimeHolder.videoTogglePlayPause.setImageResource(org.fossify.commons.R.drawable.ic_pause_outline_vector)
+        binding.bottomVideoTimeHolder.videoTogglePlayPause
+            .setImageResource(org.fossify.commons.R.drawable.ic_pause_vector)
         if (mExoPlayer == null) {
             return
         }
@@ -513,7 +494,7 @@ open class VideoPlayerActivity : BaseViewerActivity(), SeekBar.OnSeekBarChangeLi
     }
 
     private fun pauseVideo() {
-        binding.bottomVideoTimeHolder.videoTogglePlayPause.setImageResource(org.fossify.commons.R.drawable.ic_play_outline_vector)
+        binding.bottomVideoTimeHolder.videoTogglePlayPause.setImageResource(R.drawable.ic_play_vector)
         if (mExoPlayer == null) {
             return
         }
@@ -656,14 +637,7 @@ open class VideoPlayerActivity : BaseViewerActivity(), SeekBar.OnSeekBarChangeLi
 
         val newAlpha = if (isFullScreen) 0f else 1f
         arrayOf(
-            binding.bottomVideoTimeHolder.videoPrevFile,
-            binding.bottomVideoTimeHolder.videoTogglePlayPause,
-            binding.bottomVideoTimeHolder.videoNextFile,
-            binding.bottomVideoTimeHolder.videoPlaybackSpeed,
-            binding.bottomVideoTimeHolder.videoToggleMute,
-            binding.bottomVideoTimeHolder.videoCurrTime,
-            binding.bottomVideoTimeHolder.videoSeekbar,
-            binding.bottomVideoTimeHolder.videoDuration,
+            binding.bottomVideoTimeHolder.root,
             binding.topShadow,
             binding.videoBottomGradient
         ).forEach {
@@ -695,21 +669,6 @@ open class VideoPlayerActivity : BaseViewerActivity(), SeekBar.OnSeekBarChangeLi
     }
 
     override fun updatePlaybackSpeed(speed: Float) {
-        val isSlow = speed < 1f
-        if (isSlow != binding.bottomVideoTimeHolder.videoPlaybackSpeed.tag as? Boolean) {
-            binding.bottomVideoTimeHolder.videoPlaybackSpeed.tag = isSlow
-
-            val drawableId =
-                if (isSlow) R.drawable.ic_playback_speed_slow_vector else R.drawable.ic_playback_speed_vector
-            binding.bottomVideoTimeHolder.videoPlaybackSpeed
-                .setDrawablesRelativeWithIntrinsicBounds(
-                    AppCompatResources.getDrawable(
-                        this,
-                        drawableId
-                    )
-                )
-        }
-
         @SuppressLint("SetTextI18n")
         binding.bottomVideoTimeHolder.videoPlaybackSpeed.text =
             "${DecimalFormat("#.##").format(speed)}x"

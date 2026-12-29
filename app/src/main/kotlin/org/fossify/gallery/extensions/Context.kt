@@ -94,7 +94,6 @@ import org.fossify.gallery.helpers.MyWidgetProvider
 import org.fossify.gallery.helpers.PicassoRoundedCornersTransformation
 import org.fossify.gallery.helpers.RECYCLE_BIN
 import org.fossify.gallery.helpers.ROUNDED_CORNERS_NONE
-import org.fossify.gallery.helpers.ROUNDED_CORNERS_SMALL
 import org.fossify.gallery.helpers.SHOW_ALL
 import org.fossify.gallery.helpers.THUMBNAIL_FADE_DURATION_MS
 import org.fossify.gallery.helpers.TYPE_GIFS
@@ -711,9 +710,7 @@ fun Context.loadImageBase(
     }
 
     if (roundCorners != ROUNDED_CORNERS_NONE) {
-        val cornerSize =
-            if (roundCorners == ROUNDED_CORNERS_SMALL) org.fossify.commons.R.dimen.rounded_corner_radius_small else org.fossify.commons.R.dimen.rounded_corner_radius_big
-        val cornerRadius = resources.getDimension(cornerSize).toInt()
+        val cornerRadius = resources.getDimension(org.fossify.commons.R.dimen.escale_corner_small).toInt()
         // Glide takes no radius of 0, which is what Escale gives for square corners
         val roundedCornersTransform = RoundedCorners(cornerRadius.coerceAtLeast(1))
         options.optionalTransform(MultiTransformation(CenterCrop(), roundedCornersTransform))
@@ -784,12 +781,7 @@ fun Context.loadSVG(
         .transition(getOptionalCrossFadeTransition(crossFadeDuration))
 
     if (roundCorners != ROUNDED_CORNERS_NONE) {
-        val cornerSize = when (roundCorners) {
-            ROUNDED_CORNERS_SMALL -> org.fossify.commons.R.dimen.rounded_corner_radius_small
-            else -> org.fossify.commons.R.dimen.rounded_corner_radius_big
-        }
-
-        val cornerRadius = resources.getDimension(cornerSize).toInt()
+        val cornerRadius = resources.getDimension(org.fossify.commons.R.dimen.escale_corner_small).toInt()
         builder = builder.transform(CenterCrop(), RoundedCorners(cornerRadius.coerceAtLeast(1)))
     }
 
@@ -819,9 +811,7 @@ fun Context.tryLoadingWithPicasso(
         }
 
         if (roundCorners != ROUNDED_CORNERS_NONE) {
-            val cornerSize =
-                if (roundCorners == ROUNDED_CORNERS_SMALL) org.fossify.commons.R.dimen.rounded_corner_radius_small else org.fossify.commons.R.dimen.rounded_corner_radius_big
-            val cornerRadius = resources.getDimension(cornerSize).toInt()
+            val cornerRadius = resources.getDimension(org.fossify.commons.R.dimen.escale_corner_small).toInt()
             builder = builder.transform(PicassoRoundedCornersTransformation(cornerRadius.toFloat()))
         }
 

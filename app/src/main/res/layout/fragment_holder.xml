@@ -35,10 +35,8 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/fragment_viewer_toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:menu="@menu/photo_video_menu"
-            app:navigationIcon="@drawable/ic_arrow_left_vector" />
+            style="@style/ViewerToolbar"
+            app:menu="@menu/photo_video_menu" />
 
     </com.google.android.material.appbar.AppBarLayout>
 </RelativeLayout>

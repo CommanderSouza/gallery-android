@@ -34,6 +34,7 @@ import org.fossify.gallery.extensions.getCachedDirectories
 import org.fossify.gallery.extensions.getDirsToShow
 import org.fossify.gallery.extensions.getDistinctPath
 import org.fossify.gallery.extensions.getSortedDirectories
+import org.fossify.gallery.helpers.GridSpacing
 import org.fossify.gallery.models.Directory
 
 class PickDirectoryDialog(
@@ -62,6 +63,9 @@ class PickDirectoryDialog(
         (binding.directoriesGrid.layoutManager as MyGridLayoutManager).apply {
             orientation = if (activity.config.scrollHorizontally && isGridViewType) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
             spanCount = if (isGridViewType) activity.config.dirColumnCnt else 1
+            if (orientation == RecyclerView.HORIZONTAL) {
+                GridSpacing(binding.directoriesGrid).tiles(GridSpacing.FOLDER_GAP, edgeToEdge = false)
+            }
         }
 
         binding.directoriesFastscroller.updateColors(activity.getProperPrimaryColor())

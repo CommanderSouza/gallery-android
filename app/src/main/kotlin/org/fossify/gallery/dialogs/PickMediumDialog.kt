@@ -14,17 +14,17 @@ import org.fossify.gallery.asynctasks.GetMediaAsynctask
 import org.fossify.gallery.databinding.DialogMediumPickerBinding
 import org.fossify.gallery.extensions.config
 import org.fossify.gallery.extensions.getCachedMedia
-import org.fossify.gallery.helpers.GridSpacingItemDecoration
+import org.fossify.gallery.helpers.GridSpacing
 import org.fossify.gallery.helpers.SHOW_ALL
 import org.fossify.gallery.models.Medium
 import org.fossify.gallery.models.ThumbnailItem
-import org.fossify.gallery.models.ThumbnailSection
 
 class PickMediumDialog(val activity: BaseSimpleActivity, val path: String, val callback: (path: String) -> Unit) {
     private var dialog: AlertDialog? = null
     private var shownMedia = ArrayList<ThumbnailItem>()
     private val binding = DialogMediumPickerBinding.inflate(activity.layoutInflater)
     private val config = activity.config
+    private val spacing = GridSpacing(binding.mediaGrid)
     private val viewType = config.getFolderViewType(if (config.showAll) SHOW_ALL else path)
     private var isGridViewType = viewType == VIEW_TYPE_GRID
 
@@ -84,28 +84,14 @@ class PickMediumDialog(val activity: BaseSimpleActivity, val path: String, val c
             mediaGrid.adapter = adapter
             mediaFastscroller.setScrollVertically(!scrollHorizontally)
         }
-        handleGridSpacing(media)
+        handleGridSpacing()
     }
 
-    private fun handleGridSpacing(media: ArrayList<ThumbnailItem>) {
+    private fun handleGridSpacing() {
         if (isGridViewType) {
-            val spanCount = config.mediaColumnCnt
-            val spacing = config.thumbnailSpacing
-            val useGridPosition = media.firstOrNull() is ThumbnailSection
-
-            var currentGridDecoration: GridSpacingItemDecoration? = null
-            if (binding.mediaGrid.itemDecorationCount > 0) {
-                currentGridDecoration = binding.mediaGrid.getItemDecorationAt(0) as GridSpacingItemDecoration
-                currentGridDecoration.items = media
-            }
-
-            val newGridDecoration = GridSpacingItemDecoration(spanCount, spacing, config.scrollHorizontally, config.fileRoundedCorners, media, useGridPosition)
-            if (currentGridDecoration.toString() != newGridDecoration.toString()) {
-                if (currentGridDecoration != null) {
-                    binding.mediaGrid.removeItemDecoration(currentGridDecoration)
-                }
-                binding.mediaGrid.addItemDecoration(newGridDecoration)
-            }
+            spacing.tiles(config.thumbnailSpacing, edgeToEdge = !config.fileRoundedCorners)
+        } else {
+            spacing.cards()
         }
     }
 }
