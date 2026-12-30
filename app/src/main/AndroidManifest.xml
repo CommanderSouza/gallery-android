@@ -36,6 +36,12 @@
         android:name="android.hardware.faketouch"
         android:required="false" />
 
+    <!-- Escale's camera, which the camera button opens. -->
+    <queries>
+        <package android:name="local.camera.android" />
+        <package android:name="local.camera.android.debug" />
+    </queries>
+
     <application
         android:name="org.fossify.gallery.App"
         android:allowBackup="true"

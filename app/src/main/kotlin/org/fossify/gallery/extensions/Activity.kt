@@ -101,9 +101,12 @@ fun Activity.openEditor(path: String, forceChooser: Boolean = false) {
     openEditorIntent(newPath, forceChooser, BuildConfig.APPLICATION_ID)
 }
 
+/** Escale's own camera when it is installed, or else the one that the phone uses. */
 fun Activity.launchCamera() {
-    val intent = Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
-    launchActivityIntent(intent)
+    val camera = listOf("local.camera.android", "local.camera.android.debug")
+        .map { Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).setPackage(it) }
+        .firstOrNull { it.resolveActivity(packageManager) != null }
+    launchActivityIntent(camera ?: Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
 }
 
 fun SimpleActivity.launchSettings() {
