@@ -17,7 +17,8 @@ Nothing has to be released at the same time: each app works without the other.
 ## Checked
 
 `gradle :app:assembleDebug` builds (2026-12-30). The tests were not run on this branch: Maven Central limited Robolectric's Android from here.
-They don't touch these lines, but run `gradle :app:testDebugUnitTest` once. The button was never pressed on a phone.
+They don't touch these lines, but run `gradle :app:testDebugUnitTest` once. No build of this branch ever ran
+on a phone, so the button was never pressed. The other half, the photo opening from Camera, is in Camera and needs nothing of this branch.
 
 ## Phone tests
 
